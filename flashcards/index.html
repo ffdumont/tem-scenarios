@@ -1,0 +1,370 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Réflexes F-HBCT</title>
+<meta name="claude:search" content="Flash cards d'entraînement aux réflexes face aux incidents en vol en avion léger : perte de contrôle, panne moteur, carburant, météo, atterrissage, givrage, abordage, feu. Le pilote lit une situation, propose sa réaction en ses mots et dialogue avec un instructeur virtuel qui le guide par questions sans donner la réponse, puis note son réflexe. Répétition espacée par boîtes de Leitner, chronomètre de réaction, présentation de check-list d'urgence rouge et noire.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;
+--bg:light-dark(#ffffff,#0d1015);--ink:light-dark(#111418,#e8ecf1);--mute:light-dark(#4d5663,#9aa4b2);
+--red:light-dark(#c8201a,#ff5f52);--blue:light-dark(#0b2545,#a9c8ff);--soft:light-dark(#f2f4f7,#161b22);
+--line:light-dark(#d5dae1,#2b323c);--ok:light-dark(#08763b,#52d68f);--amb:light-dark(#9a5b00,#f2b84b)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Barlow,system-ui,sans-serif;overflow-x:clip}
+h1,h2,.q{font-family:"Barlow Condensed",Barlow,sans-serif;line-height:1.05;margin:0}
+.wrap{max-width:1000px;margin:0 auto;padding:0 16px}
+header{background:var(--red);color:#fff}
+header .wrap{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 20px;padding-block:18px}
+h1{font-size:clamp(32px,6vw,48px);font-weight:700}
+.sub{margin:0;opacity:.9}
+.warn{margin:16px 0;padding:10px 14px;background:var(--soft);border-left:4px solid var(--amb);font-size:15px}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0 20px}
+button,textarea{font:inherit;color:inherit}
+button{min-height:44px;padding:8px 16px;border:2px solid var(--ink);background:var(--bg);border-radius:6px;cursor:pointer;font-weight:600}
+button:hover{background:var(--soft)}
+button:focus-visible,textarea:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+button:disabled{opacity:.5;cursor:wait}
+.chips button{min-height:40px;padding:6px 12px;border-color:var(--line);font-weight:500}
+.chips button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.primary{background:var(--red);border-color:var(--red);color:#fff}
+.primary:hover{background:var(--red);filter:brightness(1.1)}
+.card{border:2px solid var(--ink);border-radius:10px;overflow:hidden}
+.meta{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;background:var(--ink);color:var(--bg);padding:10px 16px}
+.tag{font-weight:600}.tag.alt{opacity:.75}
+.timer{margin-left:auto;font-variant-numeric:tabular-nums;font-weight:600}
+.count{opacity:.75}
+.body{padding:20px 16px 22px;display:grid;gap:18px}
+.q{font-size:clamp(28px,4.6vw,40px);font-weight:700}
+.lbl{display:block;font-weight:600;margin:0 0 6px}
+textarea{width:100%;font-size:16px;padding:10px 12px;border:2px solid var(--line);border-radius:6px;background:var(--bg);resize:vertical}
+.row{display:flex;flex-wrap:wrap;align-items:center;gap:10px 14px;margin-top:10px}
+.prog{color:var(--mute);font-weight:600}
+.dialog{display:grid;gap:10px}
+.dialog:empty{display:none}
+.bulle{padding:10px 14px;border-radius:8px;max-width:85%;white-space:pre-wrap}
+.pilote{background:var(--soft);justify-self:end}
+.instr{border:2px solid var(--blue);justify-self:start}
+.instr::before{content:"Instructeur";display:block;font-size:13px;font-weight:600;color:var(--blue)}
+.attente{color:var(--mute)}
+h2{font-size:26px;font-weight:700;margin-bottom:8px}
+#points{margin:0;padding-left:1.4em;display:grid;gap:6px}
+#points li.ok{color:var(--ok);font-weight:600}
+#points li.ok::after{content:" ✓"}
+.src{color:var(--mute);font-size:14px;margin:8px 0 0}
+.grades{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.g0{border-color:var(--red)}.g1{border-color:var(--amb)}.g2{border-color:var(--ok)}
+kbd{font:13px Barlow,sans-serif;opacity:.6;margin-left:4px}
+#done{border:2px solid var(--ink);border-radius:10px;padding:24px 16px}
+#done p{font-size:18px;margin:8px 0 0}
+.stats{margin:32px 0 48px}
+.box{display:grid;grid-template-columns:8.5em minmax(0,1fr) 2.5em;align-items:center;gap:10px;margin:6px 0}
+.bar{height:18px;background:var(--soft);border-radius:4px;overflow:hidden}
+.bar i{display:block;height:100%;background:var(--blue)}
+.box:first-child .bar i{background:var(--red)}
+.n{text-align:right;font-variant-numeric:tabular-nums;font-weight:600}
+details{margin-top:20px}summary{cursor:pointer;font-weight:600;min-height:32px}
+.io{display:grid;gap:10px;margin-top:10px}
+[hidden]{display:none!important}
+@media(max-width:600px){.grades{grid-template-columns:1fr}.bulle{max-width:100%}}
+</style>
+</head>
+<body>
+<header><div class="wrap">
+  <h1>Réflexes F-HBCT</h1>
+  <p class="sub">Incidents en vol · TEM et FORDEC · prototype</p>
+</div></header>
+
+<main class="wrap">
+  <p class="warn">Prototype. Les réponses sont génériques, tirées du premier jet des fiches. Elles ne sont pas encore recalées sur le manuel de vol F-HBCT : le manuel et la check-list priment.</p>
+
+  <div id="chips" class="chips" role="group" aria-label="Fiches à réviser"></div>
+
+  <section id="play">
+    <article class="card">
+      <div class="meta">
+        <span id="fiche" class="tag"></span><span id="type" class="tag alt"></span>
+        <span id="count" class="count"></span><span id="timer" class="timer">0,0 s</span>
+      </div>
+      <div class="body">
+        <p id="question" class="q"></p>
+
+        <div id="socr" hidden>
+          <div id="dialog" class="dialog" aria-live="polite"></div>
+          <form id="ask">
+            <label for="prop" class="lbl">Votre réaction, en vos mots</label>
+            <textarea id="prop" rows="3" placeholder="Décrire les actions, dans l'ordre. Entrée pour envoyer, Maj+Entrée pour aller à la ligne."></textarea>
+            <div class="row"><button type="submit" id="send" class="primary">Proposer</button><span id="progress" class="prog"></span></div>
+          </form>
+        </div>
+
+        <div id="revealRow"><button id="reveal" type="button">Voir la réponse <kbd>Espace</kbd></button></div>
+
+        <div id="answer" hidden>
+          <h2>Réponse attendue</h2>
+          <ol id="points"></ol>
+          <p id="src" class="src"></p>
+          <p class="lbl" style="margin-top:18px">Votre réaction ?</p>
+          <div class="grades">
+            <button type="button" data-g="0" class="g0">Raté <kbd>1</kbd></button>
+            <button type="button" data-g="1" class="g1">Hésité <kbd>2</kbd></button>
+            <button type="button" data-g="2" class="g2">Réflexe <kbd>3</kbd></button>
+          </div>
+        </div>
+      </div>
+    </article>
+  </section>
+
+  <section id="done" hidden>
+    <h2 id="doneTitle"></h2>
+    <p id="doneText"></p>
+    <div class="row">
+      <button type="button" id="again" class="primary">Nouvelle session</button>
+      <button type="button" id="all">Tout réviser maintenant</button>
+    </div>
+  </section>
+
+  <section class="stats">
+    <h2>Progression</h2>
+    <div id="boxes"></div>
+    <details>
+      <summary>Sauvegarder ou restaurer la progression</summary>
+      <p class="src">La progression reste dans ce navigateur. Pour la passer sur un autre appareil, copier l'export puis le coller dans l'import de l'autre appareil.</p>
+      <div class="io">
+        <div class="row"><button type="button" id="copy">Copier l'export</button><button type="button" id="reset">Remettre à zéro</button><span id="ioMsg" class="prog" aria-live="polite"></span></div>
+        <label for="imp" class="lbl">Import</label>
+        <textarea id="imp" rows="3" placeholder="Coller ici un export."></textarea>
+        <div><button type="button" id="doImp">Importer</button></div>
+      </div>
+    </details>
+  </section>
+</main>
+
+<script src="cartes.js"></script>
+<script>
+{
+const KEY = 'tem-flash-v1', JOUR = 864e5, MAX = 15;
+const INTERV = [0, 1, 3, 7, 21];
+const BOITES = ['À apprendre', 'Tous les jours', 'Tous les 3 jours', 'Chaque semaine', 'Toutes les 3 sem.'];
+const TYPES = {reflexe: 'Réflexe', signal: 'Signaux faibles', decision: 'Décision', tem: 'TEM', methode: 'Méthode'};
+const cartes = window.CARTES || [];
+const $ = id => document.getElementById(id);
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'}[c]));
+
+function charger() {
+  try { const e = JSON.parse(localStorage.getItem(KEY)); if (e && e.cartes) return e; } catch (e) {}
+  return {cartes: {}, fiches: null};
+}
+function sauver() { try { localStorage.setItem(KEY, JSON.stringify(etat)); } catch (e) {} }
+
+let etat = charger();
+const fiches = [...new Set(cartes.map(c => c.fiche))];
+let actives = new Set((etat.fiches || fiches).filter(f => fiches.includes(f)));
+if (!actives.size) actives = new Set(fiches);
+
+const st = id => etat.cartes[id] || {box: 1, due: 0, vus: 0, ok: 0};
+const majSt = (id, s) => { etat.cartes[id] = s; };
+
+let file = [], cur = null, t0 = 0, tick = null, tReact = null;
+let dialogue = [], couverts = new Set(), revisees = 0, reflexes = 0, enCours = false;
+let sample = null;
+
+function melanger(a) {
+  a = a.slice();
+  for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; }
+  return a;
+}
+
+function chips() {
+  $('chips').innerHTML = fiches.map((f, i) =>
+    `<button type="button" data-i="${i}" aria-pressed="${actives.has(f)}">${esc(f)}</button>`).join('');
+}
+
+function demarrer(tout) {
+  const now = Date.now();
+  file = melanger(cartes.filter(c => actives.has(c.fiche) && (tout || st(c.id).due <= now))).slice(0, MAX);
+  revisees = 0; reflexes = 0;
+  if (!file.length) { fin(true); return; }
+  $('done').hidden = true; $('play').hidden = false;
+  suivante();
+}
+
+function suivante() {
+  cur = file.shift();
+  if (!cur) { fin(false); return; }
+  dialogue = []; couverts = new Set(); tReact = null;
+  $('fiche').textContent = cur.fiche;
+  $('type').textContent = TYPES[cur.type] || cur.type;
+  $('question').textContent = cur.question;
+  $('count').textContent = file.length ? `encore ${file.length}` : 'dernière carte';
+  $('dialog').replaceChildren();
+  $('prop').value = ''; $('progress').textContent = '';
+  $('answer').hidden = true; $('revealRow').hidden = false; $('ask').hidden = false;
+  t0 = performance.now(); clearInterval(tick); tick = setInterval(majTimer, 100); majTimer();
+  if (sample) $('prop').focus();
+}
+
+function majTimer() {
+  const s = ((tReact ?? performance.now()) - t0) / 1000;
+  $('timer').textContent = s.toFixed(1).replace('.', ',') + ' s';
+}
+function stopTimer() { if (tReact == null) tReact = performance.now(); clearInterval(tick); majTimer(); }
+
+function reveler() {
+  if (!cur) return;
+  stopTimer();
+  $('points').innerHTML = cur.reponse.map((p, i) => `<li class="${couverts.has(i + 1) ? 'ok' : ''}">${esc(p)}</li>`).join('');
+  $('src').textContent = 'Procédure manuel : ' + (cur.manuel || '§ à compléter');
+  $('answer').hidden = false; $('revealRow').hidden = true; $('ask').hidden = true;
+  $('answer').querySelector('.g2').focus({preventScroll: true});
+}
+
+function noter(g) {
+  const s = {...st(cur.id)}, now = Date.now();
+  s.vus++; s.der = now;
+  if (g === 0) { s.box = 1; s.due = now; file.push(cur); }
+  else if (g === 1) { s.due = now + Math.max(1, INTERV[s.box - 1]) * JOUR; }
+  else { s.box = Math.min(5, s.box + 1); s.due = now + INTERV[s.box - 1] * JOUR; s.ok++; reflexes++; }
+  majSt(cur.id, s); revisees++; sauver(); stats(); suivante();
+}
+
+function fin(vide) {
+  cur = null; clearInterval(tick);
+  $('play').hidden = true; $('done').hidden = false;
+  const now = Date.now();
+  const prochaine = cartes.filter(c => actives.has(c.fiche)).map(c => st(c.id).due).filter(d => d > now).sort((a, b) => a - b)[0];
+  const quand = prochaine ? ' Prochaine carte à revoir le ' + new Date(prochaine).toLocaleDateString('fr-FR', {weekday: 'long', day: 'numeric', month: 'long'}) + '.' : '';
+  if (vide) {
+    $('doneTitle').textContent = 'Rien à réviser pour l\'instant';
+    $('doneText').textContent = 'Toutes les cartes des fiches choisies sont à jour.' + quand;
+  } else {
+    $('doneTitle').textContent = 'Session terminée';
+    $('doneText').textContent = `${revisees} réponse${revisees > 1 ? 's' : ''}, dont ${reflexes} réflexe${reflexes > 1 ? 's' : ''}.` + quand;
+  }
+}
+
+function stats() {
+  const cs = cartes.filter(c => actives.has(c.fiche));
+  const n = [0, 0, 0, 0, 0];
+  cs.forEach(c => n[st(c.id).box - 1]++);
+  const tot = cs.length || 1;
+  $('boxes').innerHTML = n.map((v, i) =>
+    `<div class="box"><span>${BOITES[i]}</span><span class="bar"><i style="width:${(v / tot * 100).toFixed(1)}%"></i></span><span class="n">${v}</span></div>`).join('');
+}
+
+function bulle(qui, txt) {
+  const d = document.createElement('div');
+  d.className = 'bulle ' + qui;
+  d.textContent = txt;
+  $('dialog').append(d);
+  return d;
+}
+
+function consigne(c, dlg) {
+  return `Tu joues un instructeur de vol d'aéroclub. Un pilote d'avion léger (CTLS F-HBCT, moteur Rotax 912) s'entraîne aux réflexes avec une carte. Tu connais la réponse attendue, lui non.
+
+Carte (${c.fiche}, ${TYPES[c.type] || c.type}) : « ${c.question} »
+
+Points de la réponse attendue :
+${c.reponse.map((p, i) => `${i + 1}. ${p}`).join('\n')}
+
+Dialogue jusqu'ici :
+${dlg.map(d => (d.qui === 'pilote' ? 'Pilote : ' : 'Instructeur : ') + d.txt).join('\n')}
+
+Consignes pour ta prochaine réplique :
+- Dialogue socratique, en français, en vouvoyant le pilote. Ne donne pas la réponse attendue, ni un point qu'il n'a pas encore trouvé.
+- Reconnais en quelques mots ce qui est juste, puis pose UNE question qui l'oriente vers le point manquant le plus important. Le pilotage passe avant tout le reste.
+- Si le pilote propose une action dangereuse ou contraire à la réponse attendue, dis-le clairement et demande-lui ce qui se passerait.
+- Un point compte comme trouvé si le pilote l'exprime, même en d'autres mots ou en partie pour l'essentiel.
+- N'invente ni valeur chiffrée ni procédure propre à l'avion. Si le pilote demande une valeur, renvoie-le au manuel de vol.
+- Trois phrases au plus.
+- Si tous les points sont trouvés, conclus en une ou deux phrases, sans nouvelle question.
+
+Réponds uniquement par un objet JSON de la forme {"message": "ta réplique", "couverts": [numéros des points trouvés depuis le début du dialogue], "complet": true ou false}.`;
+}
+
+async function proposer(e) {
+  e.preventDefault();
+  const txt = $('prop').value.trim();
+  if (!txt || !sample || enCours || !cur) return;
+  stopTimer();
+  const carte = cur;
+  dialogue.push({qui: 'pilote', txt}); bulle('pilote', txt); $('prop').value = '';
+  enCours = true; $('send').disabled = true;
+  const b = bulle('instr attente', 'Réflexion…');
+  try {
+    const r = await sample.json(consigne(carte, dialogue), {modelTier: 'default', cache: false});
+    if (carte !== cur) return;
+    const msg = String(r && r.message || '').trim() || '(pas de réponse)';
+    b.className = 'bulle instr'; b.textContent = msg;
+    dialogue.push({qui: 'instr', txt: msg});
+    (Array.isArray(r && r.couverts) ? r.couverts : []).forEach(x => { x = +x; if (x >= 1 && x <= carte.reponse.length) couverts.add(x); });
+    $('progress').textContent = `${couverts.size} / ${carte.reponse.length} point${carte.reponse.length > 1 ? 's' : ''} trouvé${couverts.size > 1 ? 's' : ''}`;
+    if ((r && r.complet === true) || couverts.size === carte.reponse.length) reveler();
+  } catch (err) {
+    b.className = 'bulle instr attente';
+    const code = err && err.code;
+    b.textContent = code === 'rate_limited' ? 'Trop de demandes : réessayer dans un instant.'
+      : code === 'not_granted' ? 'Le dialogue avec Claude n\'est pas autorisé sur cette page.'
+      : 'Le dialogue n\'a pas répondu. Réessayer, ou voir la réponse.';
+    if (code === 'not_granted') $('socr').hidden = true;
+  } finally {
+    enCours = false; $('send').disabled = false;
+    if (cur === carte && !$('ask').hidden) $('prop').focus();
+  }
+}
+
+$('chips').addEventListener('click', e => {
+  const b = e.target.closest('button'); if (!b) return;
+  const f = fiches[+b.dataset.i];
+  if (actives.has(f)) { if (actives.size > 1) actives.delete(f); } else actives.add(f);
+  etat.fiches = [...actives]; sauver(); chips(); stats(); demarrer(false);
+});
+$('reveal').addEventListener('click', reveler);
+$('answer').addEventListener('click', e => { const b = e.target.closest('[data-g]'); if (b) noter(+b.dataset.g); });
+$('ask').addEventListener('submit', proposer);
+$('prop').addEventListener('keydown', e => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); $('ask').requestSubmit(); } });
+$('again').addEventListener('click', () => demarrer(false));
+$('all').addEventListener('click', () => demarrer(true));
+
+document.addEventListener('keydown', e => {
+  if (e.target.closest('textarea, input') || !cur) return;
+  if (!$('answer').hidden && ['1', '2', '3'].includes(e.key)) { e.preventDefault(); noter(+e.key - 1); }
+  else if ($('answer').hidden && e.key === ' ' && !e.target.closest('button')) { e.preventDefault(); reveler(); }
+});
+
+$('copy').addEventListener('click', async () => {
+  try { await navigator.clipboard.writeText(JSON.stringify(etat)); $('ioMsg').textContent = 'Export copié.'; }
+  catch (e) { $('imp').value = JSON.stringify(etat); $('ioMsg').textContent = 'Copie refusée : l\'export est dans le champ ci-dessous.'; }
+});
+$('doImp').addEventListener('click', () => {
+  try {
+    const e = JSON.parse($('imp').value);
+    if (!e || typeof e.cartes !== 'object') throw 0;
+    etat = e; sauver();
+    actives = new Set((etat.fiches || fiches).filter(f => fiches.includes(f)));
+    if (!actives.size) actives = new Set(fiches);
+    chips(); stats(); demarrer(false); $('ioMsg').textContent = 'Progression importée.';
+  } catch (e) { $('ioMsg').textContent = 'Import illisible.'; }
+});
+let resetArme = false;
+$('reset').addEventListener('click', () => {
+  if (!resetArme) { resetArme = true; $('reset').textContent = 'Confirmer la remise à zéro'; return; }
+  resetArme = false; $('reset').textContent = 'Remettre à zéro';
+  etat = {cartes: {}, fiches: [...actives]}; sauver(); stats(); demarrer(false); $('ioMsg').textContent = 'Progression effacée.';
+});
+
+chips(); stats(); demarrer(false);
+
+(async () => {
+  try { sample = window.claude && window.claude.use ? await window.claude.use('sample') : null; } catch (e) { sample = null; }
+  if (sample) { $('socr').hidden = false; if (cur && $('answer').hidden) $('prop').focus(); }
+})();
+}
+</script>
+</body>
+</html>
