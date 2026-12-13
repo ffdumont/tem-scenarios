@@ -287,17 +287,31 @@ Consignes pour ta prochaine réplique :
 Réponds uniquement par un objet JSON de la forme {"message": "ta réplique", "couverts": [numéros des points trouvés depuis le début du dialogue], "complet": true ou false}.`;
 }
 
+// Deux chemins vers Claude : `sample` dans un artifact claude.ai, l'API du worker
+// (/api/dialogue, _worker.js) sur Cloudflare Pages. Le worker garde sa propre consigne.
+async function appeler(carte, dlg) {
+  if (sample !== 'api') return sample.json(consigne(carte, dlg), {modelTier: 'default', cache: false});
+  const r = await fetch('api/dialogue', {
+    method: 'POST', headers: {'content-type': 'application/json'},
+    body: JSON.stringify({carte: carte.id, dialogue: dlg})
+  });
+  const corps = await r.json().catch(() => null);
+  if (!r.ok || !corps) throw {code: r.status === 429 ? 'rate_limited' : 'erreur'};
+  return corps;
+}
+
 async function proposer(e) {
   e.preventDefault();
   const txt = $('prop').value.trim();
   if (!txt || !sample || enCours || !cur) return;
+  if (sample === 'api' && dialogue.length >= 12) { reveler(); return; }
   stopTimer();
   const carte = cur;
   dialogue.push({qui: 'pilote', txt}); bulle('pilote', txt); $('prop').value = '';
   enCours = true; $('send').disabled = true;
   const b = bulle('instr attente', 'Réflexion…');
   try {
-    const r = await sample.json(consigne(carte, dialogue), {modelTier: 'default', cache: false});
+    const r = await appeler(carte, dialogue);
     if (carte !== cur) return;
     const msg = String(r && r.message || '').trim() || '(pas de réponse)';
     b.className = 'bulle instr'; b.textContent = msg;
@@ -362,6 +376,12 @@ chips(); stats(); demarrer(false);
 
 (async () => {
   try { sample = window.claude && window.claude.use ? await window.claude.use('sample') : null; } catch (e) { sample = null; }
+  if (!sample && location.protocol === 'https:' && !location.hostname.endsWith('claude.ai')) {
+    try {
+      const r = await fetch('api/dialogue', {headers: {accept: 'application/json'}});
+      if (r.ok && (await r.json()).disponible === true) sample = 'api';
+    } catch (e) {}
+  }
   if (sample) { $('socr').hidden = false; if (cur && $('answer').hidden) $('prop').focus(); }
 })();
 }
