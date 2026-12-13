@@ -1,0 +1,34 @@
+title: Relecture des flash cards
+description: Réponses de référence des flash cards F-HBCT, à relire par les instructeurs
+author: ffdumont
+baseurl: "/tem-scenarios"
+url: "https://ffdumont.github.io"
+
+remote_theme: just-the-docs/just-the-docs
+plugins:
+  - jekyll-remote-theme
+  - jekyll-seo-tag
+
+color_scheme: light
+search_enabled: true
+heading_anchors: true
+nav_external_links:
+  - title: Dépôt GitHub
+    url: https://github.com/ffdumont/tem-scenarios
+
+# Giscus : commentaires dans les Discussions du dépôt, un fil par page (pathname).
+giscus:
+  repo: "ffdumont/tem-scenarios"
+  repo_id: "R_kgDOWReq7w"
+  category: "General"
+  category_id: "DIC_kwDOWReq784DNW6Z"
+  mapping: "pathname"
+  theme: "preferred_color_scheme"
+
+markdown: kramdown
+permalink: pretty
+
+callouts:
+  warning:
+    title: Attention
+    color: red

@@ -46,6 +46,18 @@ Règles d'écriture :
 - Un `id` ne change plus une fois publié, sinon la progression de la carte est perdue.
 - Une valeur chiffrée propre à l'avion n'entre dans une réponse qu'avec son paragraphe du manuel dans `manuel`.
 
+## Relecture instructeur
+
+Les réponses de référence sont publiées sur GitHub Pages, une page par fiche : https://ffdumont.github.io/tem-scenarios/. Sous chaque page, un fil de commentaires giscus est enregistré dans les Discussions du dépôt (catégorie General). Les instructeurs y commentent avec un compte GitHub, en citant l'identifiant de la carte et le numéro du point. Même montage que le dépôt chorals-orgue.
+
+Le site vit dans `docs/` (Jekyll, thème just-the-docs). Ses pages sont générées depuis `cartes.js` ; après une modification des cartes, les régénérer puis pousser :
+
+    uv run --no-project outils/generer-relecture.py
+
+Une remarque retenue se reporte dans `cartes.js`, puis les pages sont régénérées. Le fil d'une page est rattaché à son chemin (`/fiches/<slug>/`) : changer le nom d'une fiche dans `cartes.js` change le slug et coupe la page de ses commentaires.
+
+Les pages portent un bandeau « brouillon » et demandent aux moteurs de ne pas les indexer.
+
 ## Répétition espacée
 
 Le prototype applique des boîtes de Leitner, plus simples que SM-2 :
